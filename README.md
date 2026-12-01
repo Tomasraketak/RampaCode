@@ -1,5 +1,7 @@
 # RampaCode — firmware rampy (Rampa PCB1) pro **Zenith i Daidalos**
 
+> 📘 **Polní manuál** (Ariadna + pozemní stanice + rampa NADIR, PDF): [Daidalos_Landing_Rocket_Code/docs/polni_manual](https://github.com/Tomasraketak/Daidalos_Landing_Rocket_Code/blob/main/docs/polni_manual/Daidalos_polni_manual.pdf)
+
 Řídicí jednotka startovací rampy: drží synchronizovaný odpočet s raketou na pogo
 konektoru a v T-0 zažehne motor — jen pokud raketa i rampa jsou v tu chvíli stále v pořádku.
 
@@ -78,6 +80,10 @@ RGB: modrá = Zenith, azurová = Daidalos, blikající modrá = hledá raketu.
 3. `COMMIT` v posledních 300 ms → `COMMITTED`; od teď rampa zažehne i bez dalších zpráv.
 4. **T-0:** poslední kontrola (klíč, tlačítko, baterie, kontinuita) → `PYRO_ARM` + kanál
    na `rampa_fire_ms` (z rakety, výchozí 1 s) → `FIRED`.
+
+**Daidalos (Ariadna):** `COUNTDOWN` a `COMMIT` rampa přijme jen od rakety, která hlásí **ARMED** (`ARIADNA_RK_ARMED`, RBF vytažen) — nezastrčená Ariadna zůstává v IDLE a letěla by bez navedení i bez přistávacího zážehu. `PREPARE` ARMED nepotřebuje. Kanál rozbušky raketa posílá už s `PREPARE` (Ariadna fw ≥ 3.36), takže READY znamená kontinuitu té rozbušky, která odpálí.
+
+Po místním ABORT tlačítkem SW1 zůstane chyba `BTN_ABORT` zablokovaná, dokud rampu nevypneš/nezapneš nebo nepošleš `SAFE` přes USB diagnostiku (Ariadna příkaz SAFE nemá).
 
 ABORT vyvolá: příkaz rakety, raketa přestane hlásit GO, raketa mlčí > 1.5 s během odpočtu,
 lokální tlačítko SW1, jakákoli chyba blokování, chybějící COMMIT. ABORT je zablokovaný

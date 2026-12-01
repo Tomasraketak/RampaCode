@@ -52,6 +52,11 @@
 #include "zenith_link.h"
 #include "ariadna_rampa_link.h"
 
+// Serial1 (J3) and Serial2 (J14) are the same class. A plain type instead of
+// a template: the Arduino IDE / arduino-cli cannot write prototypes for
+// templates in a .ino and the build failed ("'UartT' was not declared").
+typedef decltype(Serial1) UmbUart;
+
 // =====================================================================
 //  1. PINOUT (hardware/RampaPCBnet.enet)
 // =====================================================================
@@ -412,10 +417,14 @@ static void on_i2c_receive(int n)
     ariadna_rampa_cmd_t c;
     if (got != sizeof buf || ariadna_rampa_cmd_decode(buf, got, &c) != ARIADNA_RAMPA_OK) return;
     const uint32_t now = millis();
-    const uint8_t conn = s_i2c_conn ? s_i2c_conn : CONN_J14;
+    const uint8_t conn = s_i2c_conn ? (uint8_t)s_i2c_conn : (uint8_t)CONN_J14;
     if (s_proto != P_ARIADNA || s_conn != conn) { s_proto = P_ARIADNA; s_conn = conn; s_evt |= EVT_LOCK_A; }
-    const uint8_t need = ARIADNA_RK_POST_OK | ARIADNA_RK_NAV_VALID | ARIADNA_RK_POS_OK |
-                         ARIADNA_RK_NAV_OK | ARIADNA_RK_NO_ABORT;
+    uint8_t need = ARIADNA_RK_POST_OK | ARIADNA_RK_NAV_VALID | ARIADNA_RK_POS_OK |
+                   ARIADNA_RK_NAV_OK | ARIADNA_RK_NO_ABORT;
+    // Lighting the motor also needs the rocket ARMED: an unarmed Ariadna
+    // stays in IDLE, so it would fly with no guidance and no landing burn.
+    // PREPARE does not (the crew pulls the RBF after the pad is prepared).
+    if (c.cmd == RAMPA_CMD_COUNTDOWN || c.cmd == RAMPA_CMD_COMMIT) need |= ARIADNA_RK_ARMED;
     const bool go = (c.rocket_flags & need) == need;
     // processed HERE so that the read which follows in the same transaction
     // already carries the answer (Ariadna aborts if COMMITTED is not back in 25 ms)
@@ -432,8 +441,7 @@ static void on_i2c_request(void)
 // =====================================================================
 //  7. ZENITH: UART0 (J3, GP0/GP1) and UART1 (J14, GP8/GP9) @ 115200
 // =====================================================================
-template <typename UartT>
-static void zenith_send_status_on(UartT &ser, uint32_t now)
+static void zenith_send_status_on(UmbUart &ser, uint32_t now)
 {
     zl_rmp_status_t st = {};
     st.t_rem_ms = s_cd ? (int32_t)(s_t0_ms - now) : -1;
@@ -450,8 +458,7 @@ static void zenith_send_status_on(UartT &ser, uint32_t now)
     if (ser.availableForWrite() >= (int)n) ser.write(f, n);
 }
 
-template <typename UartT>
-static void zenith_poll_on(UartT &ser, zl_rx_t &rx, uint8_t conn)
+static void zenith_poll_on(UmbUart &ser, zl_rx_t &rx, uint8_t conn)
 {
     int budget = 256;
     while (ser.available() && budget-- > 0) {
