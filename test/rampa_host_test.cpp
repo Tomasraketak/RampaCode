@@ -73,14 +73,15 @@ static void reset_rampa()
 
 // ---------------------------------------------------------------- Ariadna (Daidalos)
 static uint8_t a_seq = 0;
+static uint8_t a_rk_flags = ARIADNA_RK_POST_OK | ARIADNA_RK_NAV_VALID | ARIADNA_RK_POS_OK | ARIADNA_RK_NAV_OK |
+                            ARIADNA_RK_NO_ABORT | ARIADNA_RK_ARMED | ARIADNA_RK_RBF_OUT;
 /** One Ariadna Navigation-MCU transaction on a specific SDA pin (0 = J3, 8 = J14). Returns 0 = NACK. */
 static int ariadna_xfer_on(int want_sda, uint8_t cmd, int32_t t_rem, ariadna_rampa_status_t *out)
 {
     if (!Wire.slave_on || Wire.sda != want_sda) return 0; // nobody ACKs 0x2B on this connector
     ariadna_rampa_cmd_t c; memset(&c, 0, sizeof c);
     c.cmd = cmd; c.seq = ++a_seq; c.t_rem_ms = t_rem; c.utc_ms = 0xFFFFFFFFu; c.pyro_ch = 2;
-    c.rocket_flags = ARIADNA_RK_POST_OK | ARIADNA_RK_NAV_VALID | ARIADNA_RK_POS_OK | ARIADNA_RK_NAV_OK |
-                     ARIADNA_RK_NO_ABORT | ARIADNA_RK_ARMED | ARIADNA_RK_RBF_OUT;
+    c.rocket_flags = a_rk_flags;
     ariadna_rampa_cmd_seal(&c);
     Wire.srx.assign((uint8_t *)&c, (uint8_t *)&c + sizeof c);
     Wire.on_rx((int)sizeof c);
@@ -135,10 +136,32 @@ static void test_ariadna_on(const char *label, int sda_pin, uint8_t expect_conn)
     CHECK(!g_pin[16] && !g_pin[17] && !g_pin[18] && !g_pin[19], "nothing fired after the abort");
 }
 
+/** An Ariadna that is not ARMED (RBF in) may be PREPAREd but never counted down / fired. */
+static void test_ariadna_unarmed()
+{
+    printf("== Daidalos / Ariadna V2 not ARMED: PREPARE ok, COUNTDOWN refused\n");
+    reset_rampa();
+    const uint8_t keep = a_rk_flags;
+    a_rk_flags = (uint8_t)(keep & ~(ARIADNA_RK_ARMED | ARIADNA_RK_RBF_OUT));
+    ariadna_rampa_status_t st{};
+    for (int i = 0; i < 40; i++) { ariadna_xfer(RAMPA_CMD_PING, -1, &st); run_ms(50); }
+    for (int i = 0; i < 10; i++) { ariadna_xfer(RAMPA_CMD_PREPARE, -1, &st); run_ms(50); }
+    CHECK(st.state == RAMPA_STATE_READY, "unarmed rocket: PREPARE -> READY (state %u)", st.state);
+    const uint32_t t0 = g_ms + 8000;
+    ariadna_xfer(RAMPA_CMD_COUNTDOWN, (int32_t)(t0 - g_ms), &st);
+    CHECK(st.state == RAMPA_STATE_ABORT && (st.fault_mask & ARIADNA_RMPF_ROCKET),
+          "unarmed rocket: COUNTDOWN -> ABORT, rocket fault (state %u faults %02X)", st.state, st.fault_mask);
+    bool fired = false;
+    while ((int32_t)(g_ms - t0) < 500) { run_ms(5); if (g_pin[16] || g_pin[17] || g_pin[18] || g_pin[19]) fired = true; }
+    CHECK(!fired, "unarmed rocket: nothing fired at T-0");
+    a_rk_flags = keep;
+}
+
 static void test_ariadna()
 {
     test_ariadna_on("J14", PIN_UMB2_0, CONN_J14);
     test_ariadna_on("J3",  PIN_UMB1_0, CONN_J3);
+    test_ariadna_unarmed();
 }
 
 // ---------------------------------------------------------------- Zenith
