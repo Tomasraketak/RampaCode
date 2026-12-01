@@ -1,5 +1,7 @@
 # RampaCode — firmware rampy (Rampa PCB1) pro **Zenith i Daidalos**
 
+> 📘 **Polní manuál** (Ariadna + pozemní stanice + rampa NADIR, PDF): [Daidalos_Landing_Rocket_Code/docs/polni_manual](https://github.com/Tomasraketak/Daidalos_Landing_Rocket_Code/blob/main/docs/polni_manual/Daidalos_polni_manual.pdf)
+
 Řídicí jednotka startovací rampy: drží synchronizovaný odpočet s raketou na pogo
 konektoru a v T-0 zažehne motor — jen pokud raketa i rampa jsou v tu chvíli stále v pořádku.
 
