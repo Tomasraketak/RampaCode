@@ -512,9 +512,16 @@ class SerialReader(QtCore.QThread):
         self._ser = None
         self._run = True
         self._tx: deque[str] = deque()
+        self._up = False                 # port open right now
 
-    def send(self, text: str) -> None:
+    def send(self, text: str) -> bool:
+        """Queue a line; dropped (False) while the cable is out - an ARM or FIRE
+        must never be kept and sent by itself after a reconnect."""
+        if not self._up:
+            self.status.emit("kabel odpojen – příkaz neodeslán: " + text)
+            return False
         self._tx.append(text)
+        return True
 
     def stop(self) -> None:
         self._run = False
@@ -526,8 +533,10 @@ class SerialReader(QtCore.QThread):
             return
         while self._run:
             try:
-                self._ser = serial.Serial(self.port, self.baud, timeout=0.05)
+                self._ser = serial.Serial(self.port, self.baud, timeout=0.05, write_timeout=1.0)
                 self._ser.dtr = True
+                self._tx.clear()
+                self._up = True
                 self.status.emit(f"připojeno {self.port}")
                 buf = b""
                 while self._run:
@@ -543,6 +552,8 @@ class SerialReader(QtCore.QThread):
                         if s:
                             self.line.emit(s)
             except Exception as ex:
+                self._up = False
+                self._tx.clear()
                 self.status.emit(f"odpojeno: {ex}")
                 try:
                     if self._ser:
