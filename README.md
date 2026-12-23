@@ -40,7 +40,7 @@ python3 gui/rampa_diag.py          # nebo s --demo pro simulaci
 | Raketa | Protokol na `J3` (GP0/GP1) nebo `J14` (GP8/GP9) | UMB_5V | Hlavička |
 |---|---|---|---|
 | **Zenith** (Zenith v2.4) | UART0 (`J3`) / UART1 (`J14`) 115200, raketa = master | **zapnuto** (napájí raketu) | `zenith_link.h` |
-| **Daidalos** (Ariadna V2, Navigation MCU `I2CN`) | I²C0 slave `0x2B`, 100 kHz (`J14` má 4.7 kΩ pull-upy, funguje i `J3`) | **vypnuto** (svazek Ariadny pin 2 nezapojuje) | `ariadna_rampa_link.h` (kopie z Daidalos `Ariadna_V2/common`, fw 3.34) |
+| **Daidalos** (Ariadna V2, Navigation MCU `I2CN`) | I²C0 slave `0x2B`, 100 kHz (`J14` má 4.7 kΩ pull-upy, funguje i `J3`) | **vypnuto** (svazek Ariadny pin 2 nezapojuje) | `ariadna_rampa_link.h` (kopie z Daidalos `Ariadna_V2/common`, fw 3.39; hlavička beze změny od 3.34) |
 
 Rozpoznání: po zapnutí rampa 1.5 s poslouchá s vypnutým `UMB_5V` (750 ms `J14` I²C0 + `J3` UART0,
 pak 750 ms `J3` I²C0 + `J14` UART1); pak `UMB_5V` zapne a střídá oba sloty po 600 ms. První rámec,
