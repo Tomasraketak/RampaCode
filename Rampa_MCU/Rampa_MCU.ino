@@ -455,7 +455,10 @@ static void zenith_send_status_on(UmbUart &ser, uint32_t now)
     st.fw = (uint8_t)(ZENITH_FW_VERSION & 0xFF);
     uint8_t f[ZL_FRAME_MAX];
     const uint16_t n = zl_encode(f, ZL_PKT_RMP_STATUS, &st, sizeof st);
-    if (ser.availableForWrite() >= (int)n) ser.write(f, n);
+    // No room check: SerialUART::availableForWrite() returns 0/1, not a byte count,
+    // so ">= n" was never true and the Zenith got no answer at all. The 26 B frame
+    // fits into the 32 B hardware FIFO, so this does not block at 20 Hz.
+    ser.write(f, n);
 }
 
 static void zenith_poll_on(UmbUart &ser, zl_rx_t &rx, uint8_t conn)
