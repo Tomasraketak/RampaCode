@@ -52,7 +52,8 @@ struct StubUart {
     void end() { on = false; }
     int available() { return on ? (int)rx.size() : 0; }
     int read() { int b = rx.front(); rx.pop_front(); return b; }
-    int availableForWrite() { return 4096; }
+    // as arduino-pico SerialUART: 1 = "a byte fits", NOT the number of free bytes
+    int availableForWrite() { return on ? 1 : 0; }
     size_t write(const uint8_t *b, size_t n) { if (on) tx.insert(tx.end(), b, b + n); return n; }
 };
 extern StubPrint Serial;
