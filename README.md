@@ -53,7 +53,7 @@ se rampa vrátí k hledání). Pro Ariadnu se chová přesně jako původní `Ra
 25 ms — a odpojení pinů do Hi-Z před T-0).
 RGB: modrá = Zenith, azurová = Daidalos, blikající modrá = hledá raketu.
 
-* Hardware: **Rampa PCB1** (stejná deska a pinout jako rampa Daidalosu, Raspberry Pi Pico 2) — [PINOUT.md](PINOUT.md), kompletní netlist: [`hardware/RampaPCBnet.enet`](hardware/RampaPCBnet.enet)
+* Hardware: **Rampa PCB1** (stejná deska a pinout jako rampa Daidalosu, osazená Raspberry Pi Pico 2 W) — [PINOUT.md](PINOUT.md), kompletní netlist: [`hardware/RampaPCBnet.enet`](hardware/RampaPCBnet.enet)
 * Výrobní soubory desky NADIR (Gerber, BOM, osazení, STEP): [`hardware/production/`](hardware/production/README.md)
 * Sketch: [`Rampa_MCU/Rampa_MCU.ino`](Rampa_MCU/Rampa_MCU.ino), board **Raspberry Pi Pico 2** (`rp2040:rp2040:rpipico2`, jádro arduino-pico ≥ 6.4)
 * Knihovny: **LoRa** (Sandeep Mistry), **Adafruit NeoPixel**

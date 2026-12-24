@@ -10,17 +10,21 @@ zelená maska, bílý potisk, HASL).
 | `Nadir_2026-12-24_PickAndPlace.xlsx` | souřadnice a natočení součástek | osazení |
 | `Nadir_2026-12-24_Netlist.enet` | netlist, 191 součástek | kontrola proti firmwaru |
 | `Nadir_2026-12-24_EasyEDA-Pro.epro2` | schéma + PCB | úpravy v EasyEDA Pro |
-| `Nadir_2026-12-24_3D.step.zip` | 3D model (rozbalený 51 MB) | mechanika, CAD |
+| `Nadir_2026-12-24_3D.step.zip` | 3D model včetně Pica (rozbalený 47 MB) | mechanika, CAD |
 
 ![Horní strana](../../docs/img/nadir_top.jpg)
 ![Spodní strana](../../docs/img/nadir_bottom.jpg)
 
-Rendery vznikly ze STEP modelu a z Gerberů (měď, maska, potisk). Pico 2 (`U7`) ve STEP exportu není,
-proto jsou vidět jen jeho pady.
+Rendery vznikly ze STEP modelu a z Gerberů (měď, maska, potisk). Pico 2 W (`U7`) v exportu
+z EasyEDA chybělo a je do STEP modelu doplněné podle výkresu v datasheetu, s díly z oficiálního modelu
+Pico 2 (licence MIT, text je v zipu). Výška krytu Wi-Fi a drobné součástky na modulu jsou přibližné.
+
+Osazuje se **Raspberry Pi Pico 2 W** (v BOM je Pico 2, vývody má stejné). Firmware Wi-Fi nepoužívá,
+v Arduino IDE proto zůstává deska *Raspberry Pi Pico 2* (`rpipico2`).
 
 ## ⚠ Chyba v potisku: J11 je na spodní straně popsaný „PYRO 1“
 
-Prostřední konektor v řadě J9–J11 je **termistor**, ne pyro. Na horní straně je popsaný správně
+Desky jsou vyrobené s touto chybou, vyplatí se nápis přelepit. Prostřední konektor v řadě J9–J11 je **termistor**, ne pyro. Na horní straně je popsaný správně
 (TEMP 1). **Rozbušku tam nezapojuj**: je na něm trvale 5 V přes 10 kΩ a rampa ho neodpálí.
 Pyro 1–3 jsou jen velké svorky J5–J7.
 
