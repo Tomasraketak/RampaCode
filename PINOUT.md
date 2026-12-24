@@ -1,5 +1,7 @@
 # Rampa PCB1 — pinout (hardware/RampaPCBnet.enet)
 
+> ⚠ **J11 má na spodní straně chybně „PYRO 1“**, je to termistor. Podrobnosti: [`hardware/production/`](hardware/production/README.md).
+
 Stejná deska jako rampa Daidalosu. Kompletní netlist PCB (EasyEDA JSON): [`hardware/RampaPCBnet.enet`](hardware/RampaPCBnet.enet).
 Na desce jsou **dva konektory pupeční šňůry** se stejným 4pinovým rozložením (`1 GND, 2 UMB_5V, 3 RX/SCL, 4 TX/SDA`):
 - **`J3`** (`GP0`/`GP1`, `UART0` / `I²C0`, odpory `R21 1 kΩ`, `R22 100 Ω`, `R23 100 kΩ` PU)

@@ -1,5 +1,7 @@
 # RampaCode — firmware rampy (Rampa PCB1) pro **Zenith i Daidalos**
 
+![NADIR – produkční deska rampy](docs/img/nadir_render.jpg)
+
 > 📘 **Polní manuál** (Ariadna + pozemní stanice + rampa NADIR, PDF): [Daidalos_Landing_Rocket_Code/docs/polni_manual](https://github.com/Tomasraketak/Daidalos_Landing_Rocket_Code/blob/main/docs/polni_manual/Daidalos_polni_manual.pdf)
 
 Řídicí jednotka startovací rampy: drží synchronizovaný odpočet s raketou na pogo
@@ -52,6 +54,7 @@ se rampa vrátí k hledání). Pro Ariadnu se chová přesně jako původní `Ra
 RGB: modrá = Zenith, azurová = Daidalos, blikající modrá = hledá raketu.
 
 * Hardware: **Rampa PCB1** (stejná deska a pinout jako rampa Daidalosu, Raspberry Pi Pico 2) — [PINOUT.md](PINOUT.md), kompletní netlist: [`hardware/RampaPCBnet.enet`](hardware/RampaPCBnet.enet)
+* Výrobní soubory desky NADIR (Gerber, BOM, osazení, STEP): [`hardware/production/`](hardware/production/README.md)
 * Sketch: [`Rampa_MCU/Rampa_MCU.ino`](Rampa_MCU/Rampa_MCU.ino), board **Raspberry Pi Pico 2** (`rp2040:rp2040:rpipico2`, jádro arduino-pico ≥ 6.4)
 * Knihovny: **LoRa** (Sandeep Mistry), **Adafruit NeoPixel**
 * Protokol: [`Rampa_MCU/zenith_link.h`](Rampa_MCU/zenith_link.h) — kopie `firmware/common/zenith_link.h`
